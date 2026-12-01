@@ -570,3 +570,91 @@ describe('patchHyperschema source Create strictProperties clearing', () => {
     expect(() => patchHyperschema(schema)).not.toThrow()
   })
 })
+
+// Upstream's public hyperschema only documents Info and List for `key`
+// (SSH keys), but the live API also supports POST /account/keys and
+// DELETE /account/keys/{id|fingerprint}. patchHyperschema injects both
+// links so the generated client/routes reflect what the API supports.
+
+function schemaWithKeyLinks(): HerokuSchema {
+  return {
+    definitions: {
+      key: {
+        type: ['object'],
+        definitions: {
+          identity: { type: ['string'] },
+          public_key: {
+            description: 'full public_key as uploaded',
+            readOnly: true,
+            type: ['string'],
+          },
+        },
+        properties: {
+          public_key: { $ref: '#/definitions/key/definitions/public_key' },
+        },
+        links: [
+          {
+            title: 'Info',
+            method: 'GET',
+            rel: 'self',
+            href: '/account/keys/{(%23%2Fdefinitions%2Fkey%2Fdefinitions%2Fidentity)}',
+          },
+          { 
+            title: 'List',
+            method: 'GET',
+            rel: 'instances',
+            href: '/account/keys'
+          },
+        ],
+      },
+    },
+  }
+}
+
+describe('patchHyperschema key create/delete injection', () => {
+  it('injects Create and Delete links when absent', () => {
+    const schema = schemaWithKeyLinks()
+    patchHyperschema(schema)
+    const create = schema.definitions.key.links!.find(l => l.rel === 'create')!
+    const destroy = schema.definitions.key.links!.find(l => l.rel === 'destroy')!
+    expect(create.method).toBe('POST')
+    expect(create.href).toBe('/account/keys')
+    expect(create.schema).toEqual({
+      type: ['object'],
+      required: ['public_key'],
+      properties: { public_key: { $ref: '#/definitions/key/definitions/public_key' } },
+    })
+    expect(destroy.method).toBe('DELETE')
+    expect(destroy.href).toBe('/account/keys/{(%23%2Fdefinitions%2Fkey%2Fdefinitions%2Fidentity)}')
+    expect(destroy.schema).toBeUndefined()
+  })
+
+  it('emits create (POST, hasRequestBody) and delete (DELETE) route keys', () => {
+    const routes = generateRoutesJS(schemaWithKeyLinks())
+    const block = routes.match(/export const key = \{[\s\S]*?\n\}/)![0]
+    expect(block).toMatch(/"create": \{[^}]*"method": "POST"[^}]*"path": "\/account\/keys"[^}]*"hasRequestBody": true/)
+    expect(block).toMatch(/"delete": \{[^}]*"method": "DELETE"[^}]*"path": "\/account\/keys\/\{keyIdentity\}"/)
+  })
+
+  it('emits KeyCreateOpts with required public_key and create/delete client methods', () => {
+    const types = generateTypes(schemaWithKeyLinks())
+    expect(types).toContain('export interface KeyCreateOpts')
+    expect(types).toMatch(/KeyCreateOpts \{\n\s*\/\*\* full public_key as uploaded \*\/\n\s*public_key: string/)
+    expect(types).toContain('create(requestBody: KeyCreateOpts)')
+    expect(types).toContain('delete(keyIdentity: string)')
+  })
+
+  it('self-heals to a no-op when Create and Delete links already exist', () => {
+    const schema = schemaWithKeyLinks()
+    patchHyperschema(schema)
+    const linksAfterFirstPatch = schema.definitions.key.links!.length
+    patchHyperschema(schema)
+    expect(schema.definitions.key.links!.length).toBe(linksAfterFirstPatch)
+  })
+
+  it('does nothing when there is no key definition', () => {
+    const schema: HerokuSchema = { definitions: {} }
+    patchHyperschema(schema)
+    expect(schema.definitions.key).toBeUndefined()
+  })
+})
