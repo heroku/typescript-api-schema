@@ -753,6 +753,15 @@ export const key = {
   "list": {
     "method": "GET",
     "path": "/account/keys"
+  },
+  "create": {
+    "method": "POST",
+    "path": "/account/keys",
+    "hasRequestBody": true
+  },
+  "delete": {
+    "method": "DELETE",
+    "path": "/account/keys/{keyIdentity}"
   }
 }
 

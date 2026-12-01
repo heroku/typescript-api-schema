@@ -2020,6 +2020,12 @@ export interface Key {
   updated_at: string
 }
 
+/** Create a new key. */
+export interface KeyCreateOpts {
+  /** full public_key as uploaded */
+  public_key: string
+}
+
 /** [Log drains](https://devcenter.heroku.com/articles/log-drains) provide a way to forward your Heroku logs to an external syslog server for long-term archiving. This external service must be configured to receive syslog packets from Heroku, whereupon its URL can be added to an app using this API. Some add-ons will add a log drain when they are provisioned to an app. These drains can only be removed by removing the add-on. */
 export interface LogDrain {
   /** add-on that created the drain */
@@ -5469,6 +5475,10 @@ export interface HerokuClient {
   info(keyIdentity: string): Promise<Key>
   /** List existing keys. */
   list(): Promise<Array<Key>>
+  /** Create a new key. */
+  create(requestBody: KeyCreateOpts): Promise<Key>
+  /** Delete an existing key */
+  delete(keyIdentity: string): Promise<Key>
   }
   /** [Log drains](https://devcenter.heroku.com/articles/log-drains) provide a way to forward your Heroku logs to an external syslog server for long-term archiving. This external service must be configured to receive syslog packets from Heroku, whereupon its URL can be added to an app using this API. Some add-ons will add a log drain when they are provisioned to an app. These drains can only be removed by removing the add-on. */
   logDrain: {

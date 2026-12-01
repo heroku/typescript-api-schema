@@ -55,6 +55,40 @@ function hasSpaceDynoListLink(links: SchemaLink[] | undefined): boolean {
   return Boolean(links?.some(l => l.rel === 'instances' && l.method?.toUpperCase() === 'GET'))
 }
 
+// Upstream's public hyperschema only documents Info and List for `key`
+// (SSH keys), but the live API also supports creating and deleting keys:
+// POST /account/keys and DELETE /account/keys/{id|fingerprint}. Inject
+// them here so the generated client/routes reflect what the API actually
+// supports. Self-heals once the public schema adds these links.
+const KEY_CREATE_LINK: SchemaLink = {
+  title: 'Create',
+  description: 'Create a new key.',
+  method: 'POST',
+  rel: 'create',
+  href: '/account/keys',
+  schema: {
+    type: ['object'],
+    required: ['public_key'],
+    properties: {
+      public_key: { $ref: '#/definitions/key/definitions/public_key' },
+    },
+  },
+  targetSchema: { $ref: '#/definitions/key' },
+}
+
+const KEY_DELETE_LINK: SchemaLink = {
+  title: 'Delete',
+  description: 'Delete an existing key',
+  method: 'DELETE',
+  rel: 'destroy',
+  href: '/account/keys/{(%23%2Fdefinitions%2Fkey%2Fdefinitions%2Fidentity)}',
+  targetSchema: { $ref: '#/definitions/key' },
+}
+
+function hasKeyLink(links: SchemaLink[] | undefined, rel: string, method: string): boolean {
+  return Boolean(links?.some(l => l.rel === rel && l.method?.toUpperCase() === method))
+}
+
 // Mutates `schema` in place and returns it for chaining.
 export function patchHyperschema(schema: HerokuSchema): HerokuSchema {
   const app = schema.definitions?.['app']
@@ -72,6 +106,16 @@ export function patchHyperschema(schema: HerokuSchema): HerokuSchema {
       definitions['space-dyno'] = structuredClone(SPACE_DYNO_DEFINITION)
     } else if (!hasSpaceDynoListLink(spaceDyno.links)) {
       spaceDyno.links = [...(spaceDyno.links ?? []), structuredClone(SPACE_DYNO_LIST_LINK)]
+    }
+
+    const key = definitions['key']
+    if (key) {
+      if (!hasKeyLink(key.links, 'create', 'POST')) {
+        key.links = [...(key.links ?? []), structuredClone(KEY_CREATE_LINK)]
+      }
+      if (!hasKeyLink(key.links, 'destroy', 'DELETE')) {
+        key.links = [...(key.links ?? []), structuredClone(KEY_DELETE_LINK)]
+      }
     }
 
     // The space "Create" link omits `kpi_url`, though the API accepts it (and
