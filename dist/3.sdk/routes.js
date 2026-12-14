@@ -543,6 +543,10 @@ export const dynoSize = {
   "listAppDynoSizes": {
     "method": "GET",
     "path": "/apps/{appIdentity}/available-dyno-sizes"
+  },
+  "appDynoSizeInfo": {
+    "method": "GET",
+    "path": "/apps/{appIdentity}/available-dyno-sizes/{dynoSizeIdentity}"
   }
 }
 
@@ -1915,5 +1919,52 @@ export const spaceDyno = {
   "list": {
     "method": "GET",
     "path": "/spaces/{spaceIdentity}/dynos"
+  }
+}
+
+export const pipelineWebhook = {
+  "create": {
+    "method": "POST",
+    "path": "/pipelines/{pipelineIdentity}/webhooks",
+    "hasRequestBody": true
+  },
+  "delete": {
+    "method": "DELETE",
+    "path": "/pipelines/{pipelineIdentity}/webhooks/{appWebhookIdentity}"
+  },
+  "info": {
+    "method": "GET",
+    "path": "/pipelines/{pipelineIdentity}/webhooks/{appWebhookIdentity}"
+  },
+  "list": {
+    "method": "GET",
+    "path": "/pipelines/{pipelineIdentity}/webhooks"
+  },
+  "update": {
+    "method": "PATCH",
+    "path": "/pipelines/{pipelineIdentity}/webhooks/{appWebhookIdentity}",
+    "hasRequestBody": true
+  }
+}
+
+export const pipelineWebhookDelivery = {
+  "info": {
+    "method": "GET",
+    "path": "/pipelines/{pipelineIdentity}/webhook-deliveries/{appWebhookDeliveryIdentity}"
+  },
+  "list": {
+    "method": "GET",
+    "path": "/pipelines/{pipelineIdentity}/webhook-deliveries"
+  }
+}
+
+export const pipelineWebhookEvent = {
+  "info": {
+    "method": "GET",
+    "path": "/pipelines/{pipelineIdentity}/webhook-events/{appWebhookEventIdentity}"
+  },
+  "list": {
+    "method": "GET",
+    "path": "/pipelines/{pipelineIdentity}/webhook-events"
   }
 }

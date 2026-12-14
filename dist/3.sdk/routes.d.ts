@@ -243,3 +243,9 @@ export declare const usageHistory: Record<string, RouteDefinition>
 export declare const usage: Record<string, RouteDefinition>
 
 export declare const spaceDyno: Record<string, RouteDefinition>
+
+export declare const pipelineWebhook: Record<string, RouteDefinition>
+
+export declare const pipelineWebhookDelivery: Record<string, RouteDefinition>
+
+export declare const pipelineWebhookEvent: Record<string, RouteDefinition>

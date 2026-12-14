@@ -89,6 +89,185 @@ function hasKeyLink(links: SchemaLink[] | undefined, rel: string, method: string
   return Boolean(links?.some(l => l.rel === rel && l.method?.toUpperCase() === method))
 }
 
+// The public `3.sdk` hyperschema has no `pipeline-webhook*` resources, but
+// they're production endpoints under the `3.webhooks` schema variant — they
+// just haven't been promoted into `3.sdk` yet. Rather than generate and
+// publish a whole second variant (which duplicates every other resource),
+// inject the three resources verbatim from `3.webhooks` so they're part of
+// the normal `3.sdk` output. Self-heals once upstream adds them to `3.sdk`.
+const PIPELINE_WEBHOOK_CREATE_LINK: SchemaLink = {
+  title: 'Create',
+  description: 'Create a pipeline webhook subscription.',
+  method: 'POST',
+  rel: 'create',
+  href: '/pipelines/{(%23%2Fdefinitions%2Fpipeline%2Fdefinitions%2Fidentity)}/webhooks',
+  schema: {
+    type: ['object'],
+    additionalProperties: false,
+    required: ['include', 'level', 'url'],
+    properties: {
+      authorization: { $ref: '#/definitions/app-webhook/definitions/authorization' },
+      include: { $ref: '#/definitions/app-webhook/definitions/include' },
+      level: { $ref: '#/definitions/app-webhook/definitions/level' },
+      secret: { $ref: '#/definitions/app-webhook/definitions/secret' },
+      url: { $ref: '#/definitions/app-webhook/definitions/url' },
+    },
+  },
+  targetSchema: { $ref: '#/definitions/pipeline-webhook/definitions/pipeline_webhook' },
+}
+
+const PIPELINE_WEBHOOK_DELETE_LINK: SchemaLink = {
+  title: 'Delete',
+  description: 'Removes a pipeline webhook subscription.',
+  method: 'DELETE',
+  rel: 'destroy',
+  href: '/pipelines/{(%23%2Fdefinitions%2Fpipeline%2Fdefinitions%2Fidentity)}/webhooks/{(%23%2Fdefinitions%2Fapp-webhook%2Fdefinitions%2Fidentity)}',
+  targetSchema: { $ref: '#/definitions/pipeline-webhook/definitions/pipeline_webhook' },
+}
+
+const PIPELINE_WEBHOOK_INFO_LINK: SchemaLink = {
+  title: 'Info',
+  description: 'Returns the info for a pipeline webhook subscription.',
+  method: 'GET',
+  rel: 'self',
+  href: '/pipelines/{(%23%2Fdefinitions%2Fpipeline%2Fdefinitions%2Fidentity)}/webhooks/{(%23%2Fdefinitions%2Fapp-webhook%2Fdefinitions%2Fidentity)}',
+  targetSchema: { $ref: '#/definitions/pipeline-webhook/definitions/pipeline_webhook' },
+}
+
+const PIPELINE_WEBHOOK_LIST_LINK: SchemaLink = {
+  title: 'List',
+  description: 'List all webhook subscriptions for a particular pipeline.',
+  method: 'GET',
+  rel: 'instances',
+  href: '/pipelines/{(%23%2Fdefinitions%2Fpipeline%2Fdefinitions%2Fidentity)}/webhooks',
+  targetSchema: {
+    type: ['array'],
+    items: { $ref: '#/definitions/pipeline-webhook/definitions/pipeline_webhook' },
+  },
+}
+
+const PIPELINE_WEBHOOK_UPDATE_LINK: SchemaLink = {
+  title: 'Update',
+  description: 'Updates the details of an pipeline webhook subscription.',
+  method: 'PATCH',
+  rel: 'update',
+  href: '/pipelines/{(%23%2Fdefinitions%2Fpipeline%2Fdefinitions%2Fidentity)}/webhooks/{(%23%2Fdefinitions%2Fapp-webhook%2Fdefinitions%2Fidentity)}',
+  schema: {
+    type: ['object'],
+    strictProperties: false,
+    properties: {
+      authorization: { $ref: '#/definitions/app-webhook/definitions/authorization' },
+      include: { $ref: '#/definitions/app-webhook/definitions/include' },
+      level: { $ref: '#/definitions/app-webhook/definitions/level' },
+      secret: { $ref: '#/definitions/app-webhook/definitions/secret' },
+      url: { $ref: '#/definitions/app-webhook/definitions/url' },
+    },
+  },
+  targetSchema: { $ref: '#/definitions/pipeline-webhook/definitions/pipeline_webhook' },
+}
+
+const PIPELINE_WEBHOOK_DEFINITION: ResourceDefinition = {
+  description: 'Represents the details of a webhook subscription',
+  stability: 'production',
+  strictProperties: false,
+  required: ['created_at', 'id', 'include', 'level', 'updated_at', 'url'],
+  type: ['object'],
+  definitions: {
+    pipeline_webhook: {
+      type: ['object'],
+      description: 'pipeline webhook',
+      properties: {
+        pipeline: {
+          description: 'identity of pipeline.',
+          type: ['object'],
+          strictProperties: true,
+          properties: {
+            id: { $ref: '#/definitions/pipeline/definitions/id' },
+            name: { $ref: '#/definitions/pipeline/definitions/name' },
+          },
+        },
+        created_at: { $ref: '#/definitions/app-webhook/definitions/created_at' },
+        id: { $ref: '#/definitions/app-webhook/definitions/id' },
+        include: { $ref: '#/definitions/app-webhook/definitions/include' },
+        level: { $ref: '#/definitions/app-webhook/definitions/level' },
+        updated_at: { $ref: '#/definitions/app-webhook/definitions/updated_at' },
+        url: { $ref: '#/definitions/app-webhook/definitions/url' },
+      },
+    },
+  },
+  properties: {
+    created_at: { $ref: '#/definitions/app-webhook/definitions/created_at' },
+    id: { $ref: '#/definitions/app-webhook/definitions/id' },
+    include: { $ref: '#/definitions/app-webhook/definitions/include' },
+    level: { $ref: '#/definitions/app-webhook/definitions/level' },
+    updated_at: { $ref: '#/definitions/app-webhook/definitions/updated_at' },
+    url: { $ref: '#/definitions/app-webhook/definitions/url' },
+  },
+  links: [
+    PIPELINE_WEBHOOK_CREATE_LINK,
+    PIPELINE_WEBHOOK_DELETE_LINK,
+    PIPELINE_WEBHOOK_INFO_LINK,
+    PIPELINE_WEBHOOK_LIST_LINK,
+    PIPELINE_WEBHOOK_UPDATE_LINK,
+  ],
+}
+
+const PIPELINE_WEBHOOK_DELIVERY_DEFINITION: ResourceDefinition = {
+  description: 'Represents the delivery of a webhook notification, including its current status.',
+  stability: 'production',
+  strictProperties: true,
+  type: ['object'],
+  links: [
+    {
+      title: 'Info',
+      description: 'Returns the info for an existing delivery.',
+      method: 'GET',
+      rel: 'self',
+      href: '/pipelines/{(%23%2Fdefinitions%2Fpipeline%2Fdefinitions%2Fidentity)}/webhook-deliveries/{(%23%2Fdefinitions%2Fapp-webhook-delivery%2Fdefinitions%2Fidentity)}',
+      targetSchema: { $ref: '#/definitions/app-webhook-delivery' },
+    },
+    {
+      title: 'List',
+      description: 'Lists existing deliveries for a pipeline.',
+      method: 'GET',
+      rel: 'instances',
+      href: '/pipelines/{(%23%2Fdefinitions%2Fpipeline%2Fdefinitions%2Fidentity)}/webhook-deliveries',
+      targetSchema: {
+        type: ['array'],
+        items: { $ref: '#/definitions/app-webhook-delivery' },
+      },
+    },
+  ],
+}
+
+const PIPELINE_WEBHOOK_EVENT_DEFINITION: ResourceDefinition = {
+  description: 'Represents a webhook event that occurred.',
+  stability: 'production',
+  strictProperties: true,
+  type: ['object'],
+  links: [
+    {
+      title: 'Info',
+      description: 'Returns the info for a specified webhook event.',
+      method: 'GET',
+      rel: 'self',
+      href: '/pipelines/{(%23%2Fdefinitions%2Fpipeline%2Fdefinitions%2Fidentity)}/webhook-events/{(%23%2Fdefinitions%2Fapp-webhook-event%2Fdefinitions%2Fidentity)}',
+      targetSchema: { $ref: '#/definitions/app-webhook-event' },
+    },
+    {
+      title: 'List',
+      description: 'Lists existing webhook events for a pipeline.',
+      method: 'GET',
+      rel: 'instances',
+      href: '/pipelines/{(%23%2Fdefinitions%2Fpipeline%2Fdefinitions%2Fidentity)}/webhook-events',
+      targetSchema: {
+        type: ['array'],
+        items: { $ref: '#/definitions/app-webhook-event' },
+      },
+    },
+  ],
+}
+
 // Mutates `schema` in place and returns it for chaining.
 export function patchHyperschema(schema: HerokuSchema): HerokuSchema {
   const app = schema.definitions?.['app']
@@ -223,6 +402,20 @@ export function patchHyperschema(schema: HerokuSchema): HerokuSchema {
         key => key !== 'expires_in',
       )
       sourceCreateSchema.strictProperties = false
+    }
+
+    // Each injected resource's $refs point at an existing sibling definition
+    // (`app-webhook`, `pipeline`, `app-webhook-delivery`, `app-webhook-event`).
+    // Only inject when that sibling is actually present, so a schema that
+    // doesn't carry it isn't left with dangling refs.
+    if (!definitions['pipeline-webhook'] && definitions['app-webhook'] && definitions['pipeline']) {
+      definitions['pipeline-webhook'] = structuredClone(PIPELINE_WEBHOOK_DEFINITION)
+    }
+    if (!definitions['pipeline-webhook-delivery'] && definitions['app-webhook-delivery']) {
+      definitions['pipeline-webhook-delivery'] = structuredClone(PIPELINE_WEBHOOK_DELIVERY_DEFINITION)
+    }
+    if (!definitions['pipeline-webhook-event'] && definitions['app-webhook-event']) {
+      definitions['pipeline-webhook-event'] = structuredClone(PIPELINE_WEBHOOK_EVENT_DEFINITION)
     }
   }
 

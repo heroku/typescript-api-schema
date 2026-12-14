@@ -6305,6 +6305,16 @@
             }
           },
           "title": "List App Dyno Sizes"
+        },
+        {
+          "description": "Info for an existing dyno size available for an app.",
+          "href": "/apps/{(%23%2Fdefinitions%2Fapp%2Fdefinitions%2Fidentity)}/available-dyno-sizes/{(%23%2Fdefinitions%2Fdyno-size%2Fdefinitions%2Fidentity)}",
+          "method": "GET",
+          "rel": "available-app-dyno-size",
+          "targetSchema": {
+            "$ref": "#/definitions/dyno-size"
+          },
+          "title": "App Dyno Size Info"
         }
       ],
       "properties": {
