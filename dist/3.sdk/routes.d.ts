@@ -224,6 +224,12 @@ export declare const payment: Record<string, RouteDefinition>
 
 export declare const pendingTeamPaymentMethod: Record<string, RouteDefinition>
 
+export declare const pipelineWebhookDelivery: Record<string, RouteDefinition>
+
+export declare const pipelineWebhookEvent: Record<string, RouteDefinition>
+
+export declare const pipelineWebhook: Record<string, RouteDefinition>
+
 export declare const planMeter: Record<string, RouteDefinition>
 
 export declare const shareTokens: Record<string, RouteDefinition>
@@ -243,9 +249,3 @@ export declare const usageHistory: Record<string, RouteDefinition>
 export declare const usage: Record<string, RouteDefinition>
 
 export declare const spaceDyno: Record<string, RouteDefinition>
-
-export declare const pipelineWebhook: Record<string, RouteDefinition>
-
-export declare const pipelineWebhookDelivery: Record<string, RouteDefinition>
-
-export declare const pipelineWebhookEvent: Record<string, RouteDefinition>
