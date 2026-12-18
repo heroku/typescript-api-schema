@@ -4789,6 +4789,148 @@ export interface PendingTeamPaymentMethod {
   } | null
 }
 
+/** Represents the delivery of a webhook notification, including its current status. */
+export type PipelineWebhookDelivery = Record<string, unknown>
+
+/** Represents a webhook event that occurred. */
+export type PipelineWebhookEvent = Record<string, unknown>
+
+/** Represents the details of a webhook subscription */
+export interface PipelineWebhook {
+  /** when the webhook was created */
+  created_at: string
+  /** the webhook's unique identifier */
+  id: string
+  /** the entities that the subscription provides notifications for */
+  include: Array<string>
+  /** if `notify`, Heroku makes a single, fire-and-forget delivery attempt. If `sync`, Heroku attempts multiple deliveries until the request is successful or a limit is reached */
+  level: 'notify' | 'sync'
+  /** when the webhook was updated */
+  updated_at: string
+  /** the URL where the webhook's notification requests are sent */
+  url: string
+}
+
+/** Create a pipeline webhook subscription. */
+export interface PipelineWebhookCreateOpts {
+  /** a custom `Authorization` header that Heroku will include with all webhook notifications */
+  authorization?: string | null
+  /** the entities that the subscription provides notifications for */
+  include: Array<string>
+  /** if `notify`, Heroku makes a single, fire-and-forget delivery attempt. If `sync`, Heroku attempts multiple deliveries until the request is successful or a limit is reached */
+  level: 'notify' | 'sync'
+  /** a value that Heroku will use to sign all webhook notification requests (the signature is included in the request’s `Heroku-Webhook-Hmac-SHA256` header) */
+  secret?: string | null
+  /** the URL where the webhook's notification requests are sent */
+  url: string
+}
+
+/** Create a pipeline webhook subscription. */
+export interface PipelineWebhookCreateResult {
+  /** identity of pipeline. */
+  pipeline?: {
+    /** unique identifier of pipeline */
+    id: string
+    /** name of pipeline */
+    name: string
+  }
+  /** when the webhook was created */
+  created_at?: string
+  /** the webhook's unique identifier */
+  id?: string
+  /** the entities that the subscription provides notifications for */
+  include?: Array<string>
+  /** if `notify`, Heroku makes a single, fire-and-forget delivery attempt. If `sync`, Heroku attempts multiple deliveries until the request is successful or a limit is reached */
+  level?: 'notify' | 'sync'
+  /** when the webhook was updated */
+  updated_at?: string
+  /** the URL where the webhook's notification requests are sent */
+  url?: string
+}
+
+/** Removes a pipeline webhook subscription. */
+export interface PipelineWebhookDeleteResult {
+  /** identity of pipeline. */
+  pipeline?: {
+    /** unique identifier of pipeline */
+    id: string
+    /** name of pipeline */
+    name: string
+  }
+  /** when the webhook was created */
+  created_at?: string
+  /** the webhook's unique identifier */
+  id?: string
+  /** the entities that the subscription provides notifications for */
+  include?: Array<string>
+  /** if `notify`, Heroku makes a single, fire-and-forget delivery attempt. If `sync`, Heroku attempts multiple deliveries until the request is successful or a limit is reached */
+  level?: 'notify' | 'sync'
+  /** when the webhook was updated */
+  updated_at?: string
+  /** the URL where the webhook's notification requests are sent */
+  url?: string
+}
+
+/** Returns the info for a pipeline webhook subscription. */
+export interface PipelineWebhookInfoResult {
+  /** identity of pipeline. */
+  pipeline?: {
+    /** unique identifier of pipeline */
+    id: string
+    /** name of pipeline */
+    name: string
+  }
+  /** when the webhook was created */
+  created_at?: string
+  /** the webhook's unique identifier */
+  id?: string
+  /** the entities that the subscription provides notifications for */
+  include?: Array<string>
+  /** if `notify`, Heroku makes a single, fire-and-forget delivery attempt. If `sync`, Heroku attempts multiple deliveries until the request is successful or a limit is reached */
+  level?: 'notify' | 'sync'
+  /** when the webhook was updated */
+  updated_at?: string
+  /** the URL where the webhook's notification requests are sent */
+  url?: string
+}
+
+/** Updates the details of an pipeline webhook subscription. */
+export interface PipelineWebhookUpdateOpts {
+  /** a custom `Authorization` header that Heroku will include with all webhook notifications */
+  authorization?: string | null
+  /** the entities that the subscription provides notifications for */
+  include?: Array<string>
+  /** if `notify`, Heroku makes a single, fire-and-forget delivery attempt. If `sync`, Heroku attempts multiple deliveries until the request is successful or a limit is reached */
+  level?: 'notify' | 'sync'
+  /** a value that Heroku will use to sign all webhook notification requests (the signature is included in the request’s `Heroku-Webhook-Hmac-SHA256` header) */
+  secret?: string | null
+  /** the URL where the webhook's notification requests are sent */
+  url?: string
+}
+
+/** Updates the details of an pipeline webhook subscription. */
+export interface PipelineWebhookUpdateResult {
+  /** identity of pipeline. */
+  pipeline?: {
+    /** unique identifier of pipeline */
+    id: string
+    /** name of pipeline */
+    name: string
+  }
+  /** when the webhook was created */
+  created_at?: string
+  /** the webhook's unique identifier */
+  id?: string
+  /** the entities that the subscription provides notifications for */
+  include?: Array<string>
+  /** if `notify`, Heroku makes a single, fire-and-forget delivery attempt. If `sync`, Heroku attempts multiple deliveries until the request is successful or a limit is reached */
+  level?: 'notify' | 'sync'
+  /** when the webhook was updated */
+  updated_at?: string
+  /** the URL where the webhook's notification requests are sent */
+  url?: string
+}
+
 /** Plan meters describe how a metered add-on plan bills for usage. */
 export interface PlanMeter {
   /** unique identifier of this plan meter */
@@ -5306,6 +5448,8 @@ export interface HerokuClient {
   list(): Promise<Array<DynoSize>>
   /** List available dyno sizes for an app */
   listAppDynoSizes(appIdentity: string): Promise<DynoSize>
+  /** Info for an existing dyno size available for an app. */
+  appDynoSizeInfo(appIdentity: string, dynoSizeIdentity: string): Promise<DynoSize>
   }
   /** Dynos encapsulate running processes of an app on Heroku. Detailed information about dyno sizes can be found at: [https://devcenter.heroku.com/articles/dyno-types](https://devcenter.heroku.com/articles/dyno-types). */
   dyno: {
@@ -6090,6 +6234,53 @@ export interface HerokuClient {
   pendingTeamPaymentMethod: {
   /** Get the payment method for the current user's pending team */
   info(): Promise<PendingTeamPaymentMethod>
+  }
+  /** Represents the delivery of a webhook notification, including its current status. */
+  pipelineWebhookDelivery: {
+  /** Returns the info for an existing delivery. */
+  info(pipelineIdentity: string, appWebhookDeliveryIdentity: string): Promise<AppWebhookDelivery>
+  /** Lists existing deliveries for a pipeline. */
+  list(pipelineIdentity: string): Promise<Array<AppWebhookDelivery>>
+  }
+  /** Represents a webhook event that occurred. */
+  pipelineWebhookEvent: {
+  /** Returns the info for a specified webhook event. */
+  info(pipelineIdentity: string, appWebhookEventIdentity: string): Promise<AppWebhookEvent>
+  /** Lists existing webhook events for a pipeline. */
+  list(pipelineIdentity: string): Promise<Array<AppWebhookEvent>>
+  }
+  /** Represents the details of a webhook subscription */
+  pipelineWebhook: {
+  /** Create a pipeline webhook subscription. */
+  create(pipelineIdentity: string, requestBody: PipelineWebhookCreateOpts): Promise<PipelineWebhookCreateResult>
+  /** Removes a pipeline webhook subscription. */
+  delete(pipelineIdentity: string, appWebhookIdentity: string): Promise<PipelineWebhookDeleteResult>
+  /** Returns the info for a pipeline webhook subscription. */
+  info(pipelineIdentity: string, appWebhookIdentity: string): Promise<PipelineWebhookInfoResult>
+  /** List all webhook subscriptions for a particular pipeline. */
+  list(pipelineIdentity: string): Promise<Array<{
+  /** identity of pipeline. */
+  pipeline?: {
+    /** unique identifier of pipeline */
+    id: string
+    /** name of pipeline */
+    name: string
+  }
+  /** when the webhook was created */
+  created_at?: string
+  /** the webhook's unique identifier */
+  id?: string
+  /** the entities that the subscription provides notifications for */
+  include?: Array<string>
+  /** if `notify`, Heroku makes a single, fire-and-forget delivery attempt. If `sync`, Heroku attempts multiple deliveries until the request is successful or a limit is reached */
+  level?: 'notify' | 'sync'
+  /** when the webhook was updated */
+  updated_at?: string
+  /** the URL where the webhook's notification requests are sent */
+  url?: string
+}>>
+  /** Updates the details of an pipeline webhook subscription. */
+  update(pipelineIdentity: string, appWebhookIdentity: string, requestBody: PipelineWebhookUpdateOpts): Promise<PipelineWebhookUpdateResult>
   }
   /** Plan meters describe how a metered add-on plan bills for usage. */
   planMeter: {
