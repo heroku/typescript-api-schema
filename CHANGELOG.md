@@ -15,6 +15,13 @@
 
 * Adopt the `@heroku/types` source pipeline as `@heroku/types` 3.0.0.
 
+## [6.2.0](https://github.com/heroku/typescript-api-schema/compare/types-v6.1.0...types-v6.2.0) (2026-12-22)
+
+
+### Features
+
+* patch platform hyperschema with pipeline webhooks ([#153](https://github.com/heroku/typescript-api-schema/issues/153)) ([533c018](https://github.com/heroku/typescript-api-schema/commit/533c018542fde918fc378fe014b7e49b6eadc526))
+
 ## [6.1.0](https://github.com/heroku/typescript-api-schema/compare/types-v6.0.0...types-v6.1.0) (2026-12-01)
 
 
